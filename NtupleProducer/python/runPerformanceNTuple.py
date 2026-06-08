@@ -16,7 +16,19 @@ process.maxEvents = cms.untracked.PSet( input = cms.untracked.int32(-1))
 process.MessageLogger.cerr.FwkReport.reportEvery = 1
 
 process.source = cms.Source("PoolSource",
-    fileNames = cms.untracked.vstring('file:inputs125X.root'),
+#    fileNames = cms.untracked.vstring('file:/eos/cms/store/cmst3/group/l1tr/FastPUPPI/14_2_X/fpinputs_140X/v0/TT_PU200/inputs140X_33.root'),
+    #fileNames = cms.untracked.vstring('file:inputs125X.root'),
+    fileNames = cms.untracked.vstring('file:/eos/cms/store/cmst3/group/l1tr/FastPUPPI/14_2_X/fpinputs_140X/v0/DoubleChargedPion_FlatPt-1To100_PU0/inputs140X_8920645_9.root',
+        'file:/eos/cms/store/cmst3/group/l1tr/FastPUPPI/14_2_X/fpinputs_140X/v0/DoubleChargedPion_FlatPt-1To100_PU0/inputs140X_8920645_8.root',
+        'file:/eos/cms/store/cmst3/group/l1tr/FastPUPPI/14_2_X/fpinputs_140X/v0/DoubleChargedPion_FlatPt-1To100_PU0/inputs140X_8920645_7.root',
+        'file:/eos/cms/store/cmst3/group/l1tr/FastPUPPI/14_2_X/fpinputs_140X/v0/DoubleChargedPion_FlatPt-1To100_PU0/inputs140X_8920645_6.root',
+        'file:/eos/cms/store/cmst3/group/l1tr/FastPUPPI/14_2_X/fpinputs_140X/v0/DoubleChargedPion_FlatPt-1To100_PU0/inputs140X_8920645_5.root',
+        'file:/eos/cms/store/cmst3/group/l1tr/FastPUPPI/14_2_X/fpinputs_140X/v0/DoubleChargedPion_FlatPt-1To100_PU0/inputs140X_8920645_4.root',
+        'file:/eos/cms/store/cmst3/group/l1tr/FastPUPPI/14_2_X/fpinputs_140X/v0/DoubleChargedPion_FlatPt-1To100_PU0/inputs140X_8920645_3.root',
+        'file:/eos/cms/store/cmst3/group/l1tr/FastPUPPI/14_2_X/fpinputs_140X/v0/DoubleChargedPion_FlatPt-1To100_PU0/inputs140X_8920645_2.root',
+        'file:/eos/cms/store/cmst3/group/l1tr/FastPUPPI/14_2_X/fpinputs_140X/v0/DoubleChargedPion_FlatPt-1To100_PU0/inputs140X_8920645_1.root',
+        'file:/eos/cms/store/cmst3/group/l1tr/FastPUPPI/14_2_X/fpinputs_140X/v0/DoubleChargedPion_FlatPt-1To100_PU0/inputs140X_8920645_0.root',
+        ),
     inputCommands = cms.untracked.vstring("keep *", 
             "drop l1tPFClusters_*_*_*",
             "drop l1tPFTracks_*_*_*",
@@ -58,11 +70,14 @@ process.l1tNNTauProducerPuppi = l1tNNTauProducerPuppi.clone()
 from L1Trigger.Phase2L1ParticleFlow.l1tMETPFProducer_cfi import l1tMETPFProducer
 process.l1tMETPFProducer = l1tMETPFProducer.clone()
 
+from L1Trigger.L1CaloTrigger.l1tPhase2CaloToCorrelatorTM18_cfi import l1tPhase2CaloToCorrelatorTM18
+process.l1tPhase2CaloToCorrelatorTM18 = l1tPhase2CaloToCorrelatorTM18.clone()
 
 process.extraPFStuff = cms.Task(
         process.l1tPhase2L1CaloEGammaEmulator,
         process.l1tPhase2CaloPFClusterEmulator,
         process.l1tPhase2GCTBarrelToCorrelatorLayer1Emulator,
+        process.l1tPhase2CaloToCorrelatorTM18,
         process.l1tSAMuonsGmt,
         process.l1tGTTInputProducer,
         process.l1tTrackSelectionProducer,
@@ -251,11 +266,13 @@ def addCalib():
 
 
     process.l1tLayer1BarrelRaw = process.l1tLayer1Barrel.clone(
-        gctEmInputConversionParameters = process.l1tLayer1Barrel.gctEmInputConversionParameters.clone(
-            gctEmCorrector = cms.string("")
+        #gctEmInputConversionParameters = process.l1tLayer1Barrel.gctEmInputConversionParameters.clone(
+        #    gctEmCorrector = cms.string("")
+        #),
+        gctHadInputConversionParameters = process.l1tLayer1Barrel.gctHadInputConversionParameters.clone(
+            gctHadCorrector = cms.string("")
         )
     )
-
 
     process.l1tLayer1HGCalRaw = process.l1tLayer1HGCal.clone(
         hgcalInputConversionParameters = process.l1tLayer1HGCal.hgcalInputConversionParameters.clone(
@@ -276,7 +293,8 @@ def addCalib():
 
     #uncalibrated
     process.ntuple.objects.L1RawBarrelEcal   = cms.VInputTag('l1tLayer1BarrelRaw:DecodedEmClusters')
-    process.ntuple.objects.L1RawBarrelCalo   = cms.VInputTag('l1tPFClustersFromCombinedCaloHCal:uncalibrated')
+    #process.ntuple.objects.L1RawBarrelCalo   = cms.VInputTag('l1tPFClustersFromCombinedCaloHCal:uncalibrated')
+    process.ntuple.objects.L1RawBarrelCalo   = cms.VInputTag('l1tLayer1BarrelRaw:DecodedHadClusters')#
     process.ntuple.objects.L1RawHGCal   = cms.VInputTag('l1tLayer1HGCalRaw:DecodedHadClusters', 'l1tLayer1HGCalNoTKRaw:DecodedHadClusters')#use only this, try to understand if you have to use emf or emf_tot
     process.ntuple.objects.L1RawHGCalEM = cms.VInputTag('l1tLayer1HGCalRaw:DecodedEmClusters', 'l1tLayer1HGCalNoTKRaw:DecodedEmClusters')
     process.ntuple.objects.L1RawHFCalo  = cms.VInputTag('l1tPFClustersFromCombinedCaloHF:uncalibrated')
@@ -364,16 +382,6 @@ def addTkPtCut(ptCut):
     monitorPerf("L1PFTkPt3", "l1tLayer1TkPt3:PF")
     monitorPerf("L1PuppiTkPt3", "l1tLayer1TkPt3:Puppi")
 
-def addLHEPart():
-    process.lheInfoTable = cms.EDProducer("LHETablesProducer",
-        lheInfo = cms.VInputTag(
-            cms.InputTag("externalLHEProducer"),
-            cms.InputTag("source")
-        ),
-        precision = cms.int32(14),
-        storeLHEParticles = cms.bool(True)
-    )
-    process.extraPFStuff.add(process.lheInfoTable)
 
 def addGen(pdgs):
     genLepTable = cms.EDProducer("SimpleGenParticleFlatTableProducer",
@@ -766,7 +774,7 @@ def goGun(calib=1):
     respOnly()
     if calib: 
         addCalib()
-def goMT(nthreads=2):
+def goMT(nthreads=8):
     process.options.numberOfThreads = cms.untracked.uint32(nthreads)
     process.options.numberOfStreams = cms.untracked.uint32(0)
 def noPU():
@@ -852,3 +860,7 @@ def saveGenCands():
                                            ),
                                       )
     process.p += process.gencandTable
+
+goGun()
+noPU()
+goMT()

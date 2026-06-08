@@ -35,7 +35,7 @@ def doRespEta(oname, tree, name, expr, cut, mcpt="mc_pt", maxEntries=999999999):
         return doRespEtaProf(oname, tree, name, expr, cut, mcpt=mcpt, maxEntries=maxEntries)
     return doRespEtaMedian(oname, tree, name, expr, cut, mcpt=mcpt, maxEntries=maxEntries)
 def doRespEtaMedian(oname, tree, name, expr, cut, mcpt="mc_pt", etabins=25, etamax=5.0, maxEntries=999999999):
-    etabins = [ (i+1)*0.1 for i in range(32) ] + [ 3.4 + 0.2*i for i in range((50-34)/2+1) ]
+    etabins = [ (i+1)*0.1 for i in range(32) ] + [ 3.4 + 0.2*i for i in range((50-34)//2+1) ]
     etabins = [ e for e in etabins if e <= etamax ]
     ys = [[] for ieta in etabins]
     npoints = tree.Draw("("+expr+")/"+mcpt+":abs(mc_eta)", cut, "", maxEntries);
@@ -84,7 +84,7 @@ def doPtProf(oname, tree, name, expr, cut, maxEntries=999999999):
     prof = ROOT.TProfile(name,name,len(ptbins),array('f',[0]+ptbins))
     tree.Draw(expr+":mc_pt>>"+name, cut, "PROF", maxEntries);
     return prof;
-def doRespPt(oname, tree, name, expr, cut, mcpt="mc_pt", xpt="mc_pt", fitopt="WQ0C EX0 ROB=0.95", fitrange=(0,999), maxEntries=999999999, respCorr="simple", fitfunc="lin",ptbins=None,keepGraph=False,zeroIsOk=False,fromGraph=None):
+def doRespPt(oname, tree, name, expr, cut, mcpt="mc_pt", xpt="mc_pt", fitopt="WQ0C EX0 ROB=0.95", fitrange=(0,999), maxEntries=999999999, respCorr="simple", fitfunc="lin", ptbins=None,keepGraph=False,zeroIsOk=False,fromGraph=None):
     if not ptbins: ptbins = ptBins(oname)
     ys = [[] for ipt in ptbins]
     if fromGraph == None:
@@ -138,6 +138,9 @@ def doRespPt(oname, tree, name, expr, cut, mcpt="mc_pt", xpt="mc_pt", fitopt="WQ
     if ret.GetN() <= 3: return (None,None)
     respformula = "1/x++1"
     if fitfunc == "linsq": respformula = "1/x++1/sqrt(x)++1"
+    #if fitfunc == "linlog": respformula = "1++1/x++1/sqrt(x)++log(x)"
+    if fitfunc == "sqlog": respformula = "1/(x*x)++log(x)++1"
+    if fitfunc == "linlog": respformula = "1/x++log(x)"
     tf1 = ROOT.TF1(name+"_f1", respformula, 0, ret.GetX()[ret.GetN()-1]+ret.GetErrorXhigh(ret.GetN()-1) )
     #tf1 = ROOT.TF1(name+"_f1","1/x++1++1/(x*x)", ret.GetX()[0]-ret.GetErrorXlow(0), ret.GetX()[ret.GetN()-1]+ret.GetErrorXhigh(ret.GetN()-1) )
     ret.Fit(tf1, fitopt, "", fitrange[0], fitrange[1])

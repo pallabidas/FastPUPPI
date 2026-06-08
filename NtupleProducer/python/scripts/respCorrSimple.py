@@ -152,7 +152,10 @@ if __name__ == "__main__":
             pdgIdCut += " && ("+options.extracut[1]+")"
         
         for etamin,etamax in etas:
-            sels.append(("%s_eta_%02d_%02d"  % (particle,int(etamin*10),int(etamax*10)), "abs(mc_eta) > %.1f && abs(mc_eta) < %.1f && mc_pt > %g &&  %s" % (etamin,etamax,max(options.ptmin,minPt),pdgIdCut)))
+            etamax_mod = etamax
+            if etamax == 1.6:
+                etamax_mod = 1.45 # only for rejecting the entries in the transition region, extrapolating is fine
+            sels.append(("%s_eta_%02d_%02d"  % (particle,int(etamin*10),int(etamax*10)), "abs(mc_eta) > %.1f && abs(mc_eta) < %.1f && mc_pt > %g &&  %s" % (etamin,etamax_mod,max(options.ptmin,minPt),pdgIdCut)))
     if options.emfSlices:
         oldsels, oldetas = sels[:], etas[:]
         sels = []; etas = []; emfbins = []
@@ -203,9 +206,17 @@ if __name__ == "__main__":
     for iptbin,(ptmin,ptmax) in enumerate(ptbins):
       for ipoint,(oname,cut) in enumerate(sels):
         print("Plotting ",oname)
+        #bestfunc = "lin"  ## for resolution
+        bestfunc = "linsq"
+        if "eta_07_12_emf_0500_0875" in oname or "eta_00_07_emf_0125_0500" in oname:
+            bestfunc = "linlog"
+        if "eta_12_16" in oname or "eta_07_12_emf_0000_0125" in oname:
+            bestfunc = "lin"
+        if "eta_07_12" in oname: ## overwrite the linsq and linlog (test)
+            bestfunc = "lin"
         if "jet" not in oname:
             cut += " && abs(mc_iso04) < 0.05" # isolated
-        prof, pres = doRespPt(oname,tree,options.what,options.expr,cut,mcpt=options.mcpt,xpt=options.xpt[0],fitopt="WNQ0C EX0",fitrange=(ptmin,ptmax))
+        prof, pres = doRespPt(oname,tree,options.what,options.expr,cut,mcpt=options.mcpt,xpt=options.xpt[0],fitopt="WNQ0C EX0",fitrange=(ptmin,ptmax),fitfunc=bestfunc)
         profg = getattr(prof,'gaus',None) if prof and options.gauss else None
         presg = getattr(pres,'gaus',None) if pres and options.gauss else None
         if options.resolution:
